@@ -1,1 +1,2 @@
 import Theorems.QuotientDuality
+import Theorems.UnifiedAlgebraicDuality
