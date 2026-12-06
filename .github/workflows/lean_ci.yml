@@ -11,14 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install Lean 4 via elan
+      - uses: leanprover/lean-action@v1
+      - name: Verify 0 sorryAx
         run: |
-          H="https://raw."
-          U="${H}https://githubusercontent.com"
-          curl -sSfL "$U" -o elan-init.sh
-          sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.14.0
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Build & verify all theorems (0 sorryAx)
-        run: |
-          lake build
           ! grep -rn "sorry" Theorems/
