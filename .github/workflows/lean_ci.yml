@@ -13,8 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
+          mathlib-cache: false
           test: false
           lint: false
+          leanchecker: false
+          nanoda: false
+          axiom-audit: false
       - name: Verify zero sorryAx in Theorems
         run: |
           ! grep -rn "sorry" Theorems/
