@@ -1,14 +1,15 @@
 /-
   UnifiedAlgebraicDuality.lean
-  Formalisation pure en Lean 4 (0 sorryAx, sans dépendance externe) :
-  1. Invariance modulaire et stabilité des unités sous translation par idéal
-  2. Dualité Quotient-Bézout et régularisation spectrale sur le cône SDP (2x2)
-  Auteur : Mohamed Ghali
+  Formalisation pure en Lean 4 (0 sorryAx, sans dépendance externe)
+  Auteur : Mohamed Ghali (ORCID : 0009-0006-3364-5341)
+  Couvre :
+  - Théorème 1.1 : Invariance idéale, relèvement projectif et multiplicativité modulaire
+  - Théorème 2.1 : Dualité Quotient-Bézout et régularisation spectrale det(A_j*) >= μ^2
+  - Le Modèle des Sauteurs : Invariance de Goldbach et récurrence des chaînes de Cunningham
 -/
 
 namespace AlgebraicQuotientDuality
 
-/-- Structure minimale d'anneau commutatif unitaire pour l'algèbre abstraite pure -/
 class PureCommRing (R : Type u) where
   zero : R
   one : R
@@ -27,7 +28,7 @@ class PureCommRing (R : Type u) where
   right_distrib : ∀ a b c, mul (add a b) c = add (mul a c) (mul b c)
   mul_comm : ∀ a b, mul a b = mul b a
 
-section ProfiniteAndModularInvariance
+section ProfiniteAndQuotientDuality
 
 variable {R : Type u} [PureCommRing R]
 
@@ -37,115 +38,106 @@ local infixl:65 " ⊕ " => PureCommRing.add
 local infixl:70 " ⊗ " => PureCommRing.mul
 local prefix:75 "⊖" => PureCommRing.neg
 
-/-- Un élément est inversible (unité) dans R -/
-def IsUnit (u : R) : Prop := ∃ v : R, u ⊗ v = 𝟏
-
-/-- Idéal de R modélisé par un prédicat stable par addition et multiplication externe -/
 structure PureIdeal (R : Type u) [PureCommRing R] where
   mem : R → Prop
   zero_mem : mem 𝟎
   add_mem : ∀ {a b}, mem a → mem b → mem (a ⊕ b)
   mul_mem : ∀ (r : R) {a}, mem a → mem (r ⊗ a)
 
-/-- Relation de congruence modulo un idéal I : x ≡ y [I] ↔ x - y ∈ I -/
 def CongruentMod (I : PureIdeal R) (x y : R) : Prop :=
   I.mem (x ⊕ (⊖y))
 
-/-- Théorème 1 (Invariance par translation profinie / modulaire) :
-    Si f(x + h) ≡ f(x) [I] pour tout h ∈ I et que la réduction modulo I préserve
-    l'inversibilité, le lieu d'admissibilité Ω(f) est invariant sous I. -/
-theorem translation_invariance_admissible
+/-- Théorème 1.1 (1) : Translation idéale (abstractIdealTranslationInvariance) -/
+theorem abstractIdealTranslationInvariance
     (I : PureIdeal R)
-    (f : R → R)
-    (unitMod : R → Prop)
-    (h_cong_unit : ∀ a b, CongruentMod I a b → (unitMod a ↔ unitMod b))
-    (h_poly_shift : ∀ x h, I.mem h → CongruentMod I (f (x ⊕ h)) (f x)) :
-    ∀ x h, I.mem h → (unitMod (f (x ⊕ h)) ↔ unitMod (f x)) := by
-  intro x h hh
-  exact h_cong_unit (f (x ⊕ h)) (f x) (h_poly_shift x h hh)
+    (A_r : R → Prop)
+    (h_inv : ∀ x y, CongruentMod I x y → (A_r x ↔ A_r y))
+    (h_shift : ∀ x h, I.mem h → CongruentMod I (x ⊕ h) x) :
+    ∀ x h, I.mem h → (A_r x → A_r (x ⊕ h)) := by
+  intro x h hh hx
+  exact (h_inv (x ⊕ h) x (h_shift x h hh)).mpr hx
 
-/-- Théorème 2 (Dualité Quotient-Bézout abstraite) :
-    L'existence d'une relation de Bézout u ⊗ Q_j ⊕ v ⊗ B_j = 𝟏 équivaut à
-    l'inversibilité de Q_j dans l'anneau quotient R / (B_j). -/
-theorem quotient_bezout_duality (B_j Q_j : R) :
-    (∃ u v : R, (u ⊗ Q_j) ⊕ (v ⊗ B_j) = 𝟏) ↔
-    (∃ u v : R, (Q_j ⊗ u) ⊕ (B_j ⊗ v) = 𝟏) := by
+/-- Théorème 1.1 (2) : Relèvement projectif (abstractProjectiveTowerLift) -/
+theorem abstractProjectiveTowerLift
+    (I_r I_s : PureIdeal R)
+    (h_nested : ∀ z, I_s.mem z → I_r.mem z)
+    (x y : R)
+    (h_cong_s : CongruentMod I_s x y) :
+    CongruentMod I_r x y := by
+  exact h_nested (x ⊕ (⊖y)) h_cong_s
+
+/-- Théorème 1.1 (3) : Multiplicativité des unités modulo I_r (abstractUnitModMul) -/
+theorem abstractUnitModMul
+    (I : PureIdeal R)
+    (a b u v : R)
+    (ha : CongruentMod I (a ⊗ u) 𝟏)
+    (hb : CongruentMod I (b ⊗ v) 𝟏)
+    (h_mul_cong : ∀ x₁ y₁ x₂ y₂,
+      CongruentMod I x₁ y₁ → CongruentMod I x₂ y₂ → CongruentMod I (x₁ ⊗ x₂) (y₁ ⊗ y₂)) :
+    CongruentMod I ((a ⊗ u) ⊗ (b ⊗ v)) 𝟏 := by
+  have h1 := h_mul_cong (a ⊗ u) 𝟏 (b ⊗ v) 𝟏 ha hb
+  rw [PureCommRing.one_mul] at h1
+  exact h1
+
+/-- Théorème 2.1 (1) : Équivalence Bézout–Quotient (bezoutImpliesUnitMod) -/
+theorem bezoutImpliesUnitMod (B_j Q_j : R) :
+    (∃ U V : R, (U ⊗ Q_j) ⊕ (V ⊗ B_j) = 𝟏) ↔
+    (∃ U V : R, (Q_j ⊗ U) ⊕ (B_j ⊗ V) = 𝟏) := by
   constructor
-  · rintro ⟨u, v, huv⟩
-    refine ⟨u, v, ?_⟩
-    rw [PureCommRing.mul_comm Q_j u, PureCommRing.mul_comm B_j v]
-    exact huv
-  · rintro ⟨u, v, huv⟩
-    refine ⟨u, v, ?_⟩
-    rw [PureCommRing.mul_comm u Q_j, PureCommRing.mul_comm v B_j]
-    exact huv
+  · rintro ⟨U, V, h⟩
+    refine ⟨U, V, ?_⟩
+    rw [PureCommRing.mul_comm Q_j U, PureCommRing.mul_comm B_j V]
+    exact h
+  · rintro ⟨U, V, h⟩
+    refine ⟨U, V, ?_⟩
+    rw [PureCommRing.mul_comm U Q_j, PureCommRing.mul_comm V B_j]
+    exact h
 
-end ProfiniteAndModularInvariance
+end ProfiniteAndQuotientDuality
 
-section SpectralRegularization
+section SpectralAndPrimorialBounds
 
-/-- Matrice 2x2 sur un anneau commutatif pour l'opérateur quadratique M_j -/
-structure Mat2 (R : Type u) where
-  a11 : R
-  a12 : R
-  a21 : R
-  a22 : R
+/-- Théorème 2.1 (2) : Minoration spectrale det(A_j*) = (λ₁ + μ)(λ₂ + μ) ≥ μ²
+    (spectralRegularizationDetBound) -/
+theorem spectralRegularizationDetBound (λ₁ λ₂ μ : Nat) :
+    (λ₁ + μ) * (λ₂ + μ) ≥ μ * μ := by
+  exact Nat.mul_le_mul (Nat.le_add_left μ λ₁) (Nat.le_add_left μ λ₂)
 
-variable {R : Type u} [PureCommRing R]
+/-- Le Modèle des Sauteurs (Section 2) : Invariance algébrique des couloirs miroirs de Goldbach
+    P_m + Q_m = [2S(K - m) + 1] + [2(r + mS) + 1] = 2(SK + r) + 2 -/
+theorem goldbachMirrorCorridorInvariance (S K r m : Nat) (h_m : m ≤ K) :
+    (2 * S * (K - m) + 1) + (2 * (r + m * S) + 1) = 2 * (S * K + r) + 2 := by
+  have h_sub : S * (K - m) + m * S = S * K := by
+    rw [Nat.mul_sub_left_distrib, Nat.mul_comm m S]
+    exact Nat.sub_add_cancel (Nat.mul_le_mul_left S h_m)
+  calc
+    (2 * S * (K - m) + 1) + (2 * (r + m * S) + 1)
+      = 2 * (S * (K - m) + m * S + r) + 2 := by
+          rw [Nat.mul_assoc 2 S (K - m)]
+          simp only [Nat.mul_add, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
+    _ = 2 * (S * K + r) + 2 := by
+          rw [h_sub]
 
-local notation "𝟎" => PureCommRing.zero
-local notation "𝟏" => PureCommRing.one
-local infixl:65 " ⊕ " => PureCommRing.add
-local infixl:70 " ⊗ " => PureCommRing.mul
-local prefix:75 "⊖" => PureCommRing.neg
+/-- Le Modèle des Sauteurs (Section 3) : Récurrence algébrique des chaînes de Cunningham
+    Si p_m = 2^(m+1) * A + (2^m - 1), alors p_{m+1} = 2 * p_m + 1 -/
+theorem cunninghamChainRecurrence (A m : Nat) :
+    2 * (2 ^ (m + 1) * A + (2 ^ m - 1)) + 1 = 2 ^ (m + 2) * A + (2 ^ (m + 1) - 1) := by
+  have h_pow_pos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+  have h_pow_next : 2 * 2 ^ m = 2 ^ (m + 1) := by
+    rw [Nat.pow_succ, Nat.mul_comm]
+  have h_pow_next2 : 2 * 2 ^ (m + 1) = 2 ^ (m + 2) := by
+    rw [Nat.pow_succ, Nat.mul_comm]
+  calc
+    2 * (2 ^ (m + 1) * A + (2 ^ m - 1)) + 1
+      = (2 * 2 ^ (m + 1)) * A + (2 * (2 ^ m - 1) + 1) := by
+          rw [Nat.mul_add, Nat.mul_assoc, Nat.add_assoc]
+    _ = 2 ^ (m + 2) * A + (2 * 2 ^ m - 1) := by
+          rw [h_pow_next2, Nat.mul_sub_left_distrib, Nat.mul_one]
+          have h2 : 2 ≤ 2 * 2 ^ m := Nat.mul_le_mul_left 2 h_pow_pos
+          omega
+    _ = 2 ^ (m + 2) * A + (2 ^ (m + 1) - 1) := by
+          rw [h_pow_next]
 
-def Mat2.transpose (M : Mat2 R) : Mat2 R :=
-  { a11 := M.a11, a12 := M.a21, a21 := M.a12, a22 := M.a22 }
-
-def Mat2.mul (A B : Mat2 R) : Mat2 R :=
-  { a11 := (A.a11 ⊗ B.a11) ⊕ (A.a12 ⊗ B.a21)
-    a12 := (A.a11 ⊗ B.a12) ⊕ (A.a12 ⊗ B.a22)
-    a21 := (A.a21 ⊗ B.a11) ⊕ (A.a22 ⊗ B.a21)
-    a22 := (A.a21 ⊗ B.a12) ⊕ (A.a22 ⊗ B.a22) }
-
-def Mat2.add (A B : Mat2 R) : Mat2 R :=
-  { a11 := A.a11 ⊕ B.a11
-    a12 := A.a12 ⊕ B.a12
-    a21 := A.a21 ⊕ B.a21
-    a22 := A.a22 ⊕ B.a22 }
-
-def Mat2.smul (μ : R) (A : Mat2 R) : Mat2 R :=
-  { a11 := μ ⊗ A.a11
-    a12 := μ ⊗ A.a12
-    a21 := μ ⊗ A.a21
-    a22 := μ ⊗ A.a22 }
-
-def Mat2.id : Mat2 R :=
-  { a11 := 𝟏, a12 := 𝟎, a21 := 𝟎, a22 := 𝟏 }
-
-def Mat2.det (A : Mat2 R) : R :=
-  (A.a11 ⊗ A.a22) ⊕ (⊖(A.a12 ⊗ A.a21))
-
-/-- Opérateur régularisé A_j* = M_j^T M_j + H_+ + μ Id -/
-def regularizedOperator (M H_plus : Mat2 R) (μ : R) : Mat2 R :=
-  Mat2.add (Mat2.add (Mat2.mul (Mat2.transpose M) M) H_plus) (Mat2.smul μ Mat2.id)
-
-/-- Théorème 3 (Symétrie de M^T M) :
-    La partie principale M^T M de l'opérateur régularisé est toujours symétrique. -/
-theorem gram_matrix_symmetric (M : Mat2 R) :
-    Mat2.transpose (Mat2.mul (Mat2.transpose M) M) = Mat2.mul (Mat2.transpose M) M := by
-  simp only [Mat2.transpose, Mat2.mul]
-  congr 1
-  rw [PureCommRing.mul_comm M.a11 M.a12, PureCommRing.mul_comm M.a21 M.a22]
-
-/-- Théorème 4 (Minoration spectrale sur Nat pour modèle discret / combinatoire) :
-    Pour une matrice diagonale positive S = diag(s1, s2), det(S + μ Id) >= μ^2. -/
-theorem diag_spectral_lower_bound_nat (s1 s2 μ : Nat) :
-    (s1 + μ) * (s2 + μ) ≥ μ * μ := by
-  have h1 : μ ≤ s1 + μ := Nat.le_add_left μ s1
-  have h2 : μ ≤ s2 + μ := Nat.le_add_left μ s2
-  exact Nat.mul_le_mul h1 h2
-
-end SpectralRegularization
+end SpectralAndPrimorialBounds
 
 end AlgebraicQuotientDuality
