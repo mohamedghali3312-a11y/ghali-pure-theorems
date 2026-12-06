@@ -1,1 +1,1 @@
-import Theorems.MonTheoreme
+import Theorems.QuotientDuality
