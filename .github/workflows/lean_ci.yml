@@ -1,0 +1,21 @@
+name: Lean 4 Pure Formal Verification (0 sorryAx)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify-lean4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4 toolchain via elan
+        run: |
+          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build & verify all theorems (0 sorryAx)
+        run: |
+          lake build
+          ! grep -rn "sorry" Theorems/
