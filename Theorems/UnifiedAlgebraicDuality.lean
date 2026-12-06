@@ -110,33 +110,23 @@ theorem goldbachMirrorCorridorInvariance (S K r m : Nat) (h_m : m ≤ K) :
   have h_sub : S * (K - m) + m * S = S * K := by
     rw [Nat.mul_sub_left_distrib, Nat.mul_comm m S]
     exact Nat.sub_add_cancel (Nat.mul_le_mul_left S h_m)
-  calc
-    (2 * S * (K - m) + 1) + (2 * (r + m * S) + 1)
-      = 2 * (S * (K - m) + m * S + r) + 2 := by
-          rw [Nat.mul_assoc 2 S (K - m)]
-          simp only [Nat.mul_add, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
-    _ = 2 * (S * K + r) + 2 := by
-          rw [h_sub]
+  have h_lin :
+      (2 * S * (K - m) + 1) + (2 * (r + m * S) + 1) =
+      2 * (S * (K - m) + m * S + r) + 2 := by
+    omega
+  rw [h_lin, h_sub]
 
 /-- Le Modèle des Sauteurs (Section 3) : Récurrence algébrique des chaînes de Cunningham
     Si p_m = 2^(m+1) * A + (2^m - 1), alors p_{m+1} = 2 * p_m + 1 -/
 theorem cunninghamChainRecurrence (A m : Nat) :
     2 * (2 ^ (m + 1) * A + (2 ^ m - 1)) + 1 = 2 ^ (m + 2) * A + (2 ^ (m + 1) - 1) := by
   have h_pow_pos : 1 ≤ 2 ^ m := Nat.one_le_two_pow
-  have h_pow_next : 2 * 2 ^ m = 2 ^ (m + 1) := by
+  have h_pow_next : 2 ^ (m + 1) = 2 * 2 ^ m := by
     rw [Nat.pow_succ, Nat.mul_comm]
-  have h_pow_next2 : 2 * 2 ^ (m + 1) = 2 ^ (m + 2) := by
+  have h_pow_next2 : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by
     rw [Nat.pow_succ, Nat.mul_comm]
-  calc
-    2 * (2 ^ (m + 1) * A + (2 ^ m - 1)) + 1
-      = (2 * 2 ^ (m + 1)) * A + (2 * (2 ^ m - 1) + 1) := by
-          rw [Nat.mul_add, Nat.mul_assoc, Nat.add_assoc]
-    _ = 2 ^ (m + 2) * A + (2 * 2 ^ m - 1) := by
-          rw [h_pow_next2, Nat.mul_sub_left_distrib, Nat.mul_one]
-          have h2 : 2 ≤ 2 * 2 ^ m := Nat.mul_le_mul_left 2 h_pow_pos
-          omega
-    _ = 2 ^ (m + 2) * A + (2 ^ (m + 1) - 1) := by
-          rw [h_pow_next]
+  rw [h_pow_next2, h_pow_next]
+  omega
 
 end SpectralAndPrimorialBounds
 
