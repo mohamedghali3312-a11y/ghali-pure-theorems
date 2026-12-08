@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this software, formal proofs, or the Unified Formal Certification Paper, please cite them using these metadata."
+type: software
+title: "Unified Formal Certification Architecture: Pure Lean 4 Proofs and Self-Certifying C99/OpenMP Kernels"
+version: 1.0.0
+date-released: 2026-12-08
+license: MIT
+authors:
+  - family-names: "Ghali"
+    given-names: "Mohamed"
+    orcid: "https://orcid.org"
+    affiliation: "Independent Researcher & Formal Verification Engineer, Lormont (Bordeaux), France"
+repository-code: "https://github.com"
+url: "https://github.com"
+keywords:
+  - "Lean 4"
+  - "Formal Verification"
+  - "Riemann Hypothesis"
+  - "Jensen Polynomials"
+  - "Guy Robin Criterion"
+  - "ML-KEM-768"
+  - "C99"
+  - "OpenMP"
+  - "Interval Arithmetic"
+preferred-citation:
+  type: article
+  title: "Bridging High-Performance C99/OpenMP Kernels and Pure Lean 4 Proofs: A Zero-Axiom Self-Certifying Architecture for Jensen Hyperbolicity, Guy Robin's Criterion, and Post-Quantum Cryptography"
+  authors:
+    - family-names: "Ghali"
+      given-names: "Mohamed"
+      orcid: "https://orcid.org"
+  year: 2026
+  month: 12
+  identifiers:
+    - type: doi
+      value: "10.5281/zenodo.24687343"
+    - type: doi
+      value: "10.5281/zenodo.24731508"
+    - type: doi
+      value: "10.5281/zenodo.24827339"
