@@ -1,3 +1,3 @@
 import Theorems.QuotientDuality
 import Theorems.UnifiedAlgebraicDuality
-import Theorems.PureArchitectureTheorems
+import Theorems.src.PureArchitectureTheorems
