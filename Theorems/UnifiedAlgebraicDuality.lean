@@ -125,7 +125,7 @@ theorem cunninghamChainRecurrence (A m : Nat) :
     rw [Nat.pow_succ, Nat.mul_comm]
   have h_pow_next2 : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by
     rw [Nat.pow_succ, Nat.mul_comm]
-  rw [h_pow_next2, h_pow_next]
+  rw [h_pow_next2, Nat.mul_add, ← Nat.mul_assoc 2 (2 ^ (m + 1)) A, h_pow_next]
   omega
 
 end SpectralAndPrimorialBounds
