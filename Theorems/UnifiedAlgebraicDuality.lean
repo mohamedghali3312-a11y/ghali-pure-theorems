@@ -110,11 +110,8 @@ theorem goldbachMirrorCorridorInvariance (S K r m : Nat) (h_m : m ≤ K) :
   have h_sub : S * (K - m) + m * S = S * K := by
     rw [Nat.mul_sub_left_distrib, Nat.mul_comm m S]
     exact Nat.sub_add_cancel (Nat.mul_le_mul_left S h_m)
-  have h_lin :
-      (2 * S * (K - m) + 1) + (2 * (r + m * S) + 1) =
-      2 * (S * (K - m) + m * S + r) + 2 := by
-    omega
-  rw [h_lin, h_sub]
+  rw [Nat.mul_assoc 2 S (K - m), Nat.mul_add 2 r (m * S), Nat.mul_add 2 (S * K) r]
+  omega
 
 /-- Le Modèle des Sauteurs (Section 3) : Récurrence algébrique des chaînes de Cunningham
     Si p_m = 2^(m+1) * A + (2^m - 1), alors p_{m+1} = 2 * p_m + 1 -/
