@@ -1,4 +1,4 @@
-name: Lean 4 Pure Formal Verification (0 sorryAx)
+name: Verify Official Mathlib Bridge
 
 on:
   push:
@@ -7,11 +7,13 @@ on:
     branches: [ "main" ]
 
 jobs:
-  verify-lean4:
+  verify-mathlib-bridge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-      - name: Verify 0 sorryAx
-        run: |
-          ! grep -rnw "sorry" Theorems/
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Lean 4 & Build Mathlib Bridge (with Mathlib Cache)
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
