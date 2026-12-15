@@ -1,27 +1,31 @@
-# ghali-pure-theorems
+# `ghali-pure-theorems` — Lean 4 Formalization of Primorial Wheel Symmetry & Projective Coherence
 
-[![Lean 4 Pure Formal Verification (0 sorryAx)](https://github.com)](https://github.com)
+[![Verify Official Mathlib Bridge](https://github.com)](https://github.com)
 
-**Pure, Dependency-Free Lean 4 Formalizations (`0 Mathlib`, `0 sorryAx`, `0 External Axioms`)**  
-Author: **Mohamed Ghali** (ORCID: `0009-0006-3364-5341`)
+A pure, axiom-free **Lean 4** formalization of fundamental modular arithmetic invariants underlying primorial wheel sieves ($V_n = \prod_{i=1}^n p_i$). All proofs in this repository are purely deductive (no external C execution or `printf` certificates) and rely solely on Lean 4's standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-## Overview
+---
 
-`ghali-pure-theorems` gathers standalone, machine-checked mathematical proofs written in **pure Lean 4** without external libraries. Every commit is automatically built and audited via GitHub Actions to guarantee **zero `sorry` axioms** and complete logical soundness.
+## Core Deductive Theorems (`Theorems/`)
 
-It serves as the pure theoretical foundation paired with our high-performance C99/OpenMP self-certifying kernels in [`vulcain-high-scale-cert`](https://github.com).
-
-## Formalized Modules
-
-| Module | Mathematical Scope | Key Theorems Proved (`0 sorryAx`) |
+| Module | Formalized Result | Mathematical & Algorithmic Role |
 | :--- | :--- | :--- |
-| `Theorems/QuotientDuality.lean` | Abstract Quotient Ring & Bézout Duality | Invertibility equivalence in quotient rings $R / I$ |
-| `Theorems/UnifiedAlgebraicDuality.lean` | Profinite Invariance, Spectral Cone & Primorial Corridors | `abstractIdealTranslationInvariance`, `abstractProjectiveTowerLift`, `abstractUnitModMul`, `bezoutImpliesUnitMod`, `spectralRegularizationDetBound` ($\det(\mathcal{A}_j^*) \ge \mu^2$), `goldbachMirrorCorridorInvariance`, `cunninghamChainRecurrence` |
-| `Theorems/src/PureArchitectureTheorems.lean` | Soundness of High-Scale Numerical Certificates | `certified_ratio_implies_strict_root_separation`, `chain_disjoint_implies_distinct_roots` ($D = 64, 128$), `robin_spectral_bridge_pure` ($10^{14}$ digits), `mlkem768_q3329_canonical_equivalence` ($q = 3329$) |
+| **`PureMirrorSymmetryTheorem.lean`** | $\gcd(V, r) = \gcd(V, V - r)$ and $\text{Coprime}(V, r) \iff \text{Coprime}(V, V - r)$ for all $r \le V$ | Proves universal reflection symmetry of coprime residues, halving the memory footprint of wheel generation. |
+| **`EulerTotientEvenFromMirror.lean`** | For $V \ge 3$, $r \mapsto V - r$ is a fixed-point-free involution on $\{r < V \mid \gcd(V, r) = 1\}$ | Establishes exact pairwise grouping in $(\mathbb{Z}/V\mathbb{Z})^\times$ and the parity of Euler's totient $\varphi(V)$. |
+| **`ProjectiveWheelRefinement.lean`** | $V_1 \mid V_2 \land \text{Coprime}(V_2, x) \implies \text{Coprime}(V_1, x \bmod V_1)$ | Guarantees projective coherence across primorial towers $V_{n+1} = V_n \cdot p_{n+1}$. |
 
-## Local Verification
+---
+
+## Motivation & Context
+
+While the underlying modular identities belong to classical elementary number theory (Euler, Gauss), formalizing them directly in Lean 4 provides a rigorous foundation for cache-resident segmented primorial sieves (such as $V_8 = 9\,699\,690$ in [`robin-v8-zone-engine`](https://github.com)), ensuring that bit-level mirror initialization and wheel projections are mathematically sound.
+
+## Verification
+
+Every commit is automatically audited via GitHub Actions using Lean 4 (`#print axioms` checked with zero `sorry` or custom axioms). To verify locally:
 
 ```bash
-lake build
-! grep -rnw "sorry" Theorems/
+lean Theorems/PureMirrorSymmetryTheorem.lean
+lean Theorems/EulerTotientEvenFromMirror.lean
+lean Theorems/ProjectiveWheelRefinement.lean
 ```
